@@ -1,0 +1,46 @@
+// Booking API Schema for Property Rental Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Property {
+  id              String    @id @default(cuid())
+  title           String
+  description     String
+  pricePerNight   Decimal   @map("price_per_night")
+  availableFrom   DateTime  @map("available_from")
+  availableTo     DateTime  @map("available_to")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  bookings        Booking[]
+
+  @@map("properties")
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  propertyId String        @map("property_id")
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userName   String        @map("user_name")
+  startDate  DateTime      @map("start_date")
+  endDate    DateTime      @map("end_date")
+  status     BookingStatus @default(CONFIRMED)
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  @@map("bookings")
+}
+
